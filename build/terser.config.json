@@ -1,0 +1,8 @@
+{
+  "_comment": "Minification only: no source map, no comments, top-level names are NOT mangled (classic scripts share globals).",
+  "ecma": 2020,
+  "compress": { "passes": 1, "unsafe": false, "drop_console": false },
+  "mangle": { "toplevel": false },
+  "format": { "comments": false },
+  "sourceMap": false
+}

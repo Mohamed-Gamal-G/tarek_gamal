@@ -1,0 +1,17 @@
+{
+  "name": "we-faulty-analyzer-build",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Reproducible production build for WE Faulty Analyzer. The development sources (index.html, css/, js/) are only read, never modified.",
+  "scripts": {
+    "build": "node build/build.js --mode=production",
+    "build:test": "node build/build.js --mode=test",
+    "verify": "node build/verify.js",
+    "check": "node build/build.js --self-check"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "terser": "5.31.6",
+    "javascript-obfuscator": "4.1.1"
+  }
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WE | Faulty Analyzer</title>
+<link rel="stylesheet" href="css/style.css">
+<script>
+/* Theme bootstrap (runs before first paint so there is no flash). Preferences live in localStorage only, never with the saved reports. */
+(function(){var m='system',a='purple';try{var j=JSON.parse(localStorage.getItem('we_faulty_analyzer_theme_v1')||'null');if(j){if(/^(system|light|dark)$/.test(j.mode))m=j.mode;if(/^(purple|blue|teal|slate|red|green|orange|pink|indigo|cyan|amber|rose|emerald|violet|lime|sky|fuchsia)$/.test(j.accent))a=j.accent;}}catch(e){}
+var dark=m==='dark'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+var r=document.documentElement;r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-accent',a);})();
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">WE</div>
+    <div>
+      <h1><span class="we">WE</span><span class="bar-sep">|</span>Faulty Analyzer</h1>
+      <div class="sub">Employee Performance &amp; Fault Analysis</div>
+      <div class="attrib" id="attrib">Team Leader: Tarek | Supervisor: Islam Swailem</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="fileChip" class="chip" hidden></span>
+    <button id="btnChange" class="btn ghost" hidden>Change file</button>
+    <span class="theme-grp" title="Appearance (saved on this computer; does not affect your data)">
+      <select id="themeMode" class="theme-sel" aria-label="Display mode"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      <span class="acc-wrap"><button type="button" id="themeAccent" class="acc-btn" aria-haspopup="true" aria-expanded="false" aria-label="Accent color"><span class="acc-dot"></span><span id="accLabel">Accent</span></button><div id="accPop" class="acc-pop" role="radiogroup" aria-label="Accent colors" hidden><button type="button" class="sw" role="radio" aria-checked="false" data-a="purple" data-accent="purple" title="WE Purple" aria-label="WE Purple"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="blue" data-accent="blue" title="Blue" aria-label="Blue"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="teal" data-accent="teal" title="Teal" aria-label="Teal"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="slate" data-accent="slate" title="Slate" aria-label="Slate"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="red" data-accent="red" title="Red" aria-label="Red"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="green" data-accent="green" title="Green" aria-label="Green"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="orange" data-accent="orange" title="Orange" aria-label="Orange"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="pink" data-accent="pink" title="Pink" aria-label="Pink"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="indigo" data-accent="indigo" title="Indigo" aria-label="Indigo"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="cyan" data-accent="cyan" title="Cyan" aria-label="Cyan"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="amber" data-accent="amber" title="Amber" aria-label="Amber"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="rose" data-accent="rose" title="Rose" aria-label="Rose"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="emerald" data-accent="emerald" title="Emerald" aria-label="Emerald"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="violet" data-accent="violet" title="Violet" aria-label="Violet"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="lime" data-accent="lime" title="Lime" aria-label="Lime"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="sky" data-accent="sky" title="Sky" aria-label="Sky"></button><button type="button" class="sw" role="radio" aria-checked="false" data-a="fuchsia" data-accent="fuchsia" title="Fuchsia" aria-label="Fuchsia"></button><div class="acc-name" id="accName"></div></div></span>
+    </span>
+    <span class="badge-offline" title="Runs entirely on this computer; no data is uploaded and no internet resources are used">● Offline</span>
+  </div>
+</header>
+
+<main>
+  <!-- Upload screen -->
+  <section id="uploadView" class="upload">
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose an Excel file">
+      <div class="drop-icon" aria-hidden="true">⬆</div>
+      <div class="drop-title">Drag an Excel file here or click to choose</div>
+      <div class="drop-sub">Supported formats: <b>.xlsb</b> and <b>.xlsx</b> — the file is read locally in your browser and the original is never modified</div>
+      <input id="file" type="file" accept=".xlsb,.xlsx,.xls" hidden>
+    </div>
+    <div id="loadStatus" class="load-status" hidden>
+      <div class="bar"><div id="loadBar"></div></div>
+      <div id="loadText"></div>
+    </div>
+    <div id="loadError" class="alert err" hidden></div>
+  </section>
+
+  <!-- Application screen -->
+  <section id="appView" hidden>
+    <div class="actionbar" id="actionBar" role="toolbar" aria-label="Main actions">
+      <button class="btn primary ab-email" id="btnEmail" type="button" title="Email Center (uses your saved reports; nothing is sent)"><svg class="ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M2 4.5l6 4.5 6-4.5"/></svg><span>Email Center</span></button>
+      <span class="ab-sep" aria-hidden="true"></span>
+      <div class="ab-menu" data-menu="xl">
+        <button class="btn ab-btn" id="abXl" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menuXl"><svg class="ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg><span>Excel Export</span><i class="car" aria-hidden="true"></i></button>
+        <div class="ab-pop" id="menuXl" role="menu" aria-labelledby="abXl" hidden>
+          <div class="ab-scope" data-scope="xl" aria-live="polite"></div>
+          <button class="ab-item" id="exCurDept" role="menuitem" type="button" title="Fault records of the selected department for the current filters">Current Department</button>
+          <button class="ab-item" id="exAll" role="menuitem" type="button" title="One row per employee with all departments as columns (ignores the selected department)">All Departments</button>
+          <button class="ab-item" id="exTeam" role="menuitem" type="button" title="All employees for the current filters + team summary">Team / Filtered Report</button>
+          <button class="ab-item" id="exAgent" role="menuitem" type="button" title="Requires a single selected employee">Employee Report</button>
+          <button class="ab-item" id="exDetail" role="menuitem" type="button" title="Detailed fault records for the selected employees">Detailed Report</button>
+          <button class="ab-item" id="exFiltered" role="menuitem" type="button" title="Every fault record that matches the active filters and Manager / Supervisor / Team Leader selection">Export Filtered Scope</button>
+        </div>
+      </div>
+      <div class="ab-menu" data-menu="sp">
+        <button class="btn ab-btn" id="abSp" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menuSp"><svg class="ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.8 3.7 4 .6-2.9 2.8.7 4L8 11l-3.6 1.9.7-4L2.2 6.1l4-.6z"/></svg><span>Special Export</span><i class="car" aria-hidden="true"></i></button>
+        <div class="ab-pop" id="menuSp" role="menu" aria-labelledby="abSp" hidden>
+          <div class="ab-scope" data-scope="sp" aria-live="polite"></div>
+          <button class="ab-item" id="exSpecCur" role="menuitem" type="button" title="Saved Special Export reports of the selected department only">Saved Reports – Current Department</button>
+          <button class="ab-item" id="exSpecAll" role="menuitem" type="button" title="Saved reports from every department (the Manager / Supervisor / Team Leader selection is still respected)">Saved Reports – All Departments</button>
+        </div>
+      </div>
+      <div class="ab-menu" data-menu="sw">
+        <button class="btn ab-btn" id="abSw" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menuSw"><svg class="ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h8l3 3v6h-11z"/><path d="M5 3.5v3h4v-3M5 12.5v-3h6v3"/></svg><span>Saved Work</span><i class="car" aria-hidden="true"></i></button>
+        <div class="ab-pop" id="menuSw" role="menu" aria-labelledby="abSw" hidden>
+          <button class="ab-item" id="btnBackup" role="menuitem" type="button" title="Download all saved Special Export reports as a JSON backup">Backup JSON</button>
+          <button class="ab-item" id="btnRestore" role="menuitem" type="button" title="Restore saved reports from a JSON backup (merge or replace)">Restore Backup</button>
+        </div>
+      </div>
+      <button class="btn ab-btn ab-about" id="btnAbout" type="button" title="About this tool"><svg class="ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.9v.1"/></svg><span>About</span></button>
+    </div>
+    <div id="exMsg" class="alert info" hidden></div>
+
+    <div id="banner" class="alert ok"></div>
+
+    <div class="filters" id="filters">
+      <div class="f"><label for="fDept">Department</label><select id="fDept"></select></div>
+      <div class="f"><label for="fMeasure">Fault Status Scope</label>
+        <select id="fMeasure">
+          <option value="valid">Valid on Agent</option>
+          <option value="open">Open</option>
+          <option value="pending">Pending Feedback</option>
+          <option value="total">All</option>
+        </select></div>
+      <div class="f"><label for="fDateFrom">Fault date from</label><input id="fDateFrom" type="date"></div>
+      <div class="f"><label for="fDateTo">Fault date to</label><input id="fDateTo" type="date"></div>
+      <div class="f"><label for="fSla">SLA</label><select id="fSla"><option value="">All SLA classes</option><option value="within">Within SLA</option><option value="after">After SLA</option></select></div>
+      <div class="f"><label for="fMgr">Manager (MGR)</label><select id="fMgr"></select></div>
+      <div class="f"><label for="fSpv">Supervisor (SPV)</label><select id="fSpv"></select></div>
+      <div class="f"><label for="fTl">Team Leader (TL)</label><select id="fTl"></select></div>
+      <div class="f wide"><label for="fAgent">Employee</label><select id="fAgent"></select></div>
+      <div class="f"><label for="fSite">Site</label><select id="fSite"></select></div>
+      <div class="f"><label for="fWfh">WFH</label><select id="fWfh"></select></div>
+      <div class="f"><label for="fStatus">Employee status</label><select id="fStatus"></select></div>
+      <div class="f wide"><label for="fQ">Search by name or ID</label><input id="fQ" type="search" placeholder="Type an employee name, BSS USER or TeleOpti ID…" autocomplete="off"></div>
+      <div class="f chk"><label><input id="fHideZero" type="checkbox"> Hide employees with 0</label></div>
+      <div class="f btns"><button id="btnReset" class="btn">Reset filters</button></div>
+    </div>
+
+    <div id="recNote" class="alert info" hidden></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="toolbar">
+      <nav class="tabs" id="tabs">
+        <button data-tab="dash" class="on">Dashboard</button>
+        <button data-tab="agents">Employees</button>
+        <button data-tab="teams">Teams (TL)</button>
+        <button data-tab="records">Fault Records</button>
+        <button data-tab="links">Department Quick Links</button>
+        <button data-tab="dq">Data Quality &amp; Reconciliation</button>
+      </nav>
+    </div>
+
+    <div id="tab-dash" class="panel"></div>
+    <div id="tab-agents" class="panel" hidden></div>
+    <div id="tab-teams" class="panel" hidden></div>
+    <div id="tab-records" class="panel" hidden></div>
+    <div id="tab-links" class="panel" hidden></div>
+    <div id="tab-dq" class="panel" hidden></div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="modal-x" id="modalX" aria-label="Close">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/jszip.min.js"></script>
+<script src="js/reader.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/xlsxwriter.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
